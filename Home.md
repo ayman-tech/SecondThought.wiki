@@ -48,13 +48,27 @@ uv run python -m website.api.server
 
 Open http://127.0.0.1:8001. The first start downloads the Qwen model for the Steering Lab, which takes a while. The extension service and the website run separately, each in its own terminal.
 
-## Tests
+## Checks
+
+The website's JavaScript has small unit tests that load no models:
 
 ```bash
-uv run pytest
+cd website/frontend && node --test tests/*.test.js
 ```
 
-Most tests use small fakes and don't load models. Some lab tests create symlinks, which need admin rights (or Developer Mode) on Windows.
+Or `make test` from the repo root on macOS and Linux.
+
+To check the Steering Lab's vector files:
+
+```bash
+uv run python -m website.api.check_setup
+```
+
+To check the extension end to end, start the service and try the Quick test in the [extension guide](https://github.com/ayman-tech/SecondThought/blob/master/extension/README.md#quick-test-about-a-minute). Each example lists its expected output. The command line runs the same model:
+
+```bash
+uv run secondthought rewrite "This stupid invoice for $4,500 is due on March 3."
+```
 
 ## Install from a terminal
 
@@ -116,6 +130,7 @@ uv run hf upload SaiRahul5/secondthought-both-t5 models/both-t5 . --exclude trai
 - **The bubble doesn't appear**: refresh the page you're writing on, and check the dot in the extension's popup is green.
 - **Port 8000 is already in use**: another copy of the service is running. Close it first.
 - **Two SecondThought extensions in Chrome**: you loaded both your checkout and `~/SecondThought`. Remove one.
+- **The first start is slow**: the service downloads the tone-check models (about 500 MB) the first time. Later starts take a few seconds.
 
 ## More detail
 
